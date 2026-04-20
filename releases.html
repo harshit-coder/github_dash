@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tower Cloud — Main Releases</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Tower Cloud <span class="muted">Main Releases</span></h1>
+    <p class="muted small">Merges to <code>main</code> across the org, grouped by date.</p>
+  </div>
+  <div class="controls">
+    <label class="org-picker">
+      <span class="muted small">Org</span>
+      <input type="text" id="orgInput" value="Tower-Cloud" placeholder="owner / org">
+    </label>
+    <input type="hidden" id="branchInput" value="main">
+    <label class="org-picker">
+      <span class="muted small">Since (days)</span>
+      <input type="number" id="sinceInput" value="30" min="1" max="365" style="width:72px">
+    </label>
+    <label class="org-picker">
+      <span class="muted small">From</span>
+      <input type="date" id="fromDate">
+    </label>
+    <label class="org-picker">
+      <span class="muted small">To</span>
+      <input type="date" id="toDate">
+    </label>
+    <button id="scanBtn" class="btn primary">Load</button>
+    <button id="exportBtn" class="btn">Export MD</button>
+    <button id="settingsBtn" class="btn">Settings</button>
+  </div>
+</header>
+
+<nav class="menubar" id="menubar">
+  <div class="menu-left">
+    <a class="menu-item menu-link" href="index.html">Dashboard</a>
+    <a class="menu-item menu-link" href="conflicts.html">Conflicts</a>
+    <a class="menu-item menu-link" href="repos.html">Repos</a>
+    <a class="menu-item menu-link active" href="releases.html">Main releases</a>
+    <a class="menu-item menu-link" href="releases-uat.html">UAT releases</a>
+    <a class="menu-item menu-link" href="open-prs.html">Open PRs</a>
+    <a class="menu-item menu-link" href="pr-audit.html">PR Audit</a>
+    <a class="menu-item menu-link" href="env-vars.html">Env Vars</a>
+    <a class="menu-item menu-link" href="env-diff.html">Env Diff</a>
+  </div>
+  <div class="menu-right">
+    <select id="labelFilter" class="menu-item" style="background:transparent;color:inherit;border:1px solid var(--border);border-radius:4px;padding:2px 6px"><option value="">All labels</option></select>
+    <input type="search" id="searchInput" placeholder="Filter repo, author, title…" class="menu-search">
+    <label class="menu-item toggle-label">
+      <input type="checkbox" id="prOnlyChk" checked>
+      <span>Merged PRs only</span>
+    </label>
+  </div>
+</nav>
+
+<section class="stats">
+  <div class="stat"><div class="num" id="statReleases">–</div><div class="lbl">Releases</div></div>
+  <div class="stat"><div class="num" id="statRepos">–</div><div class="lbl">Repos released</div></div>
+  <div class="stat"><div class="num" id="statAuthors">–</div><div class="lbl">Authors</div></div>
+  <div class="stat"><div class="num" id="statDays">–</div><div class="lbl">Release days</div></div>
+</section>
+
+<section class="progress" id="progress" hidden>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel"></div>
+</section>
+
+<main class="content" id="content">
+  <div class="empty">
+    <h2>No data yet</h2>
+    <p>Pick a window and click <strong>Load</strong>. Defaults to last 30 days of merges to <code>main</code>.</p>
+  </div>
+</main>
+
+<dialog id="settingsDialog">
+  <form method="dialog" id="settingsForm">
+    <h3>Settings</h3>
+    <label>
+      <span>GitHub Token (stored only in your browser's localStorage)</span>
+      <input type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off">
+    </label>
+    <menu>
+      <button value="cancel" class="btn">Cancel</button>
+      <button value="save" class="btn primary">Save</button>
+    </menu>
+  </form>
+</dialog>
+
+<footer class="foot muted small">Local tool · token stays in this browser</footer>
+
+<script src="js/github.js"></script>
+<script src="js/releases.js"></script>
+</body>
+</html>

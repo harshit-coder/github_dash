@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tower Cloud — PR Audit</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Tower Cloud <span class="muted">PR Audit</span></h1>
+    <p class="muted small">Every PR (open + closed) across the org, with branch-flow policy checks.</p>
+  </div>
+  <div class="controls">
+    <label class="org-picker">
+      <span class="muted small">Org</span>
+      <input type="text" id="orgInput" value="Tower-Cloud" placeholder="owner / org">
+    </label>
+    <label class="org-picker">
+      <span class="muted small">Since (days)</span>
+      <input type="number" id="sinceInput" value="60" min="1" max="365" style="width:72px">
+    </label>
+    <label class="org-picker">
+      <span class="muted small">From</span>
+      <input type="date" id="fromDate">
+    </label>
+    <label class="org-picker">
+      <span class="muted small">To</span>
+      <input type="date" id="toDate">
+    </label>
+    <button id="scanBtn" class="btn primary" title="GraphQL fast scan">Load</button>
+    <button id="restScanBtn" class="btn" title="REST fallback (slower)">REST</button>
+    <label class="btn" style="cursor:pointer">
+      Load JSON
+      <input type="file" id="jsonInput" accept="application/json" hidden>
+    </label>
+    <button id="exportBtn" class="btn">Export MD</button>
+    <button id="settingsBtn" class="btn">Settings</button>
+  </div>
+</header>
+
+<nav class="menubar" id="menubar">
+  <div class="menu-left">
+    <a class="menu-item menu-link" href="index.html">Dashboard</a>
+    <a class="menu-item menu-link" href="conflicts.html">Conflicts</a>
+    <a class="menu-item menu-link" href="repos.html">Repos</a>
+    <a class="menu-item menu-link" href="releases.html">Main releases</a>
+    <a class="menu-item menu-link" href="releases-uat.html">UAT releases</a>
+    <a class="menu-item menu-link" href="open-prs.html">Open PRs</a>
+    <a class="menu-item menu-link active" href="pr-audit.html">PR Audit</a>
+    <a class="menu-item menu-link" href="env-vars.html">Env Vars</a>
+    <a class="menu-item menu-link" href="env-diff.html">Env Diff</a>
+  </div>
+  <div class="menu-right">
+    <select id="repoFilter" class="menu-item" style="background:transparent;color:inherit;border:1px solid var(--border);border-radius:4px;padding:2px 6px"><option value="">All repos</option></select>
+    <select id="labelFilter" class="menu-item" style="background:transparent;color:inherit;border:1px solid var(--border);border-radius:4px;padding:2px 6px"><option value="">All labels</option></select>
+    <input type="search" id="searchInput" placeholder="Filter repo, title, author, branch…" class="menu-search">
+    <label class="menu-item toggle-label">
+      <select id="stateFilter" style="background:transparent;color:inherit;border:1px solid var(--border);border-radius:4px;padding:2px 6px">
+        <option value="all">All states</option>
+        <option value="merged">Merged only</option>
+        <option value="open">Open only</option>
+        <option value="closed">Closed (unmerged)</option>
+      </select>
+    </label>
+  </div>
+</nav>
+
+<section class="stats">
+  <div class="stat" style="border-color:rgba(248,81,73,0.35)"><div class="num" id="statCritical" style="color:var(--danger)">–</div><div class="lbl">Critical violations</div></div>
+  <div class="stat" style="border-color:rgba(210,153,34,0.45)"><div class="num" id="statWarn" style="color:#d29922">–</div><div class="lbl">Warnings</div></div>
+  <div class="stat"><div class="num" id="statMerged">–</div><div class="lbl">Merged PRs</div></div>
+  <div class="stat"><div class="num" id="statOpen">–</div><div class="lbl">Open PRs</div></div>
+  <div class="stat"><div class="num" id="statRepos">–</div><div class="lbl">Repos scanned</div></div>
+</section>
+
+<section class="progress" id="progress" hidden>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel"></div>
+</section>
+
+<main class="content" id="content">
+  <div class="empty">
+    <h2>No data yet</h2>
+    <p>Click <strong>Load</strong> to scan all PRs across the org.</p>
+    <p class="muted small">Policy: <code>dev→main</code> and <code>uat→main</code> are <strong>critical</strong>; <code>dev→uat</code> is a <strong>warning</strong>. Compliant flow: <code>release/bugfix/*→uat</code>, <code>release/hotfix/*→main</code>, or <code>sync_dev→uat|dev</code>.</p>
+  </div>
+</main>
+
+<dialog id="settingsDialog">
+  <form method="dialog" id="settingsForm">
+    <h3>Settings</h3>
+    <label>
+      <span>GitHub Token (stored only in your browser's localStorage)</span>
+      <input type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off">
+    </label>
+    <menu>
+      <button value="cancel" class="btn">Cancel</button>
+      <button value="save" class="btn primary">Save</button>
+    </menu>
+  </form>
+</dialog>
+
+<footer class="foot muted small">Local tool · token stays in this browser</footer>
+
+<script src="js/github.js"></script>
+<script src="js/pr-audit.js"></script>
+</body>
+</html>

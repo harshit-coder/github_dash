@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tower Cloud — Merge Conflict Alerts</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Tower Cloud <span class="muted">Merge Conflict Alerts</span></h1>
+    <p class="muted small">Potential conflicts between long-lived branches across every repo.</p>
+  </div>
+  <div class="controls">
+    <label class="org-picker">
+      <span class="muted small">Org</span>
+      <input type="text" id="orgInput" value="Tower-Cloud" placeholder="owner / org">
+    </label>
+    <label class="org-picker">
+      <span class="muted small">Branches (comma-separated)</span>
+      <input type="text" id="branchesInput" value="dev,uat,main" placeholder="dev,uat,main">
+    </label>
+    <button id="scanBtn" class="btn primary">Scan</button>
+    <button id="exportBtn" class="btn">Export MD</button>
+    <label class="btn" style="cursor:pointer">
+      Load deep check
+      <input type="file" id="deepCheckInput" accept="application/json" hidden>
+    </label>
+    <button id="settingsBtn" class="btn">Settings</button>
+  </div>
+</header>
+
+<nav class="menubar" id="menubar">
+  <div class="menu-left">
+    <a class="menu-item menu-link" href="index.html">Dashboard</a>
+    <a class="menu-item menu-link active" href="conflicts.html">Conflicts</a>
+    <a class="menu-item menu-link" href="repos.html">Repos</a>
+    <a class="menu-item menu-link" href="releases.html">Main releases</a>
+    <a class="menu-item menu-link" href="releases-uat.html">UAT releases</a>
+    <a class="menu-item menu-link" href="open-prs.html">Open PRs</a>
+    <a class="menu-item menu-link" href="pr-audit.html">PR Audit</a>
+    <a class="menu-item menu-link" href="env-vars.html">Env Vars</a>
+    <a class="menu-item menu-link" href="env-diff.html">Env Diff</a>
+  </div>
+  <div class="menu-right">
+    <select id="labelFilter" class="menu-item" style="background:transparent;color:inherit;border:1px solid var(--border);border-radius:4px;padding:2px 6px"><option value="">All labels</option></select>
+    <input type="search" id="searchInput" placeholder="Filter repos or files…" class="menu-search">
+    <label class="menu-item toggle-label">
+      <input type="checkbox" id="onlyConflictsChk">
+      <span>Only conflicts</span>
+    </label>
+  </div>
+</nav>
+
+<section class="stats">
+  <div class="stat"><div class="num" id="statRepos">–</div><div class="lbl">Repos scanned</div></div>
+  <div class="stat"><div class="num" id="statPairs">–</div><div class="lbl">Branch pairs checked</div></div>
+  <div class="stat" style="border-color:rgba(248,81,73,0.35)"><div class="num" id="statConflicts" style="color:var(--danger)">–</div><div class="lbl">Potential conflicts</div></div>
+  <div class="stat" style="border-color:rgba(63,185,80,0.35)"><div class="num" id="statClean" style="color:var(--success)">–</div><div class="lbl">Clean pairs</div></div>
+</section>
+
+<section class="progress" id="progress" hidden>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel"></div>
+</section>
+
+<main class="content" id="content">
+  <div class="empty">
+    <h2>No scan yet</h2>
+    <p>Click <strong>Settings</strong> to add your GitHub token (if you haven't), then <strong>Scan</strong>.</p>
+  </div>
+</main>
+
+<dialog id="settingsDialog">
+  <form method="dialog" id="settingsForm">
+    <h3>Settings</h3>
+    <label>
+      <span>GitHub Token (stored only in your browser's localStorage)</span>
+      <input type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off">
+    </label>
+    <p class="muted small">Requires <code>contents:read</code>, <code>metadata:read</code>.</p>
+    <menu>
+      <button value="cancel" class="btn">Cancel</button>
+      <button value="save" class="btn primary">Save</button>
+    </menu>
+  </form>
+</dialog>
+
+<footer class="foot muted small">Local tool · token stays in this browser</footer>
+
+<script src="js/github.js"></script>
+<script src="js/conflicts.js"></script>
+</body>
+</html>
